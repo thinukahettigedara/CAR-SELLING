@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Cars - CarSelling</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/"><i class="fas fa-car"></i> CarSelling</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="fas fa-home"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/cars"><i class="fas fa-car"></i> Cars</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/my-cars"><i class="fas fa-list"></i> My Cars</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/wishlist"><i class="fas fa-heart"></i> Wishlist</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/dashboard"><i class="fas fa-cog"></i> Admin</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> <span sec:authentication="name"></span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/profile"><i class="fas fa-user-edit"></i> Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-car"></i> Manage Cars</h2>
+            <a href="/cars/new" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add New Car
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Make</th>
+                                <th>Model</th>
+                                <th>Year</th>
+                                <th>Price</th>
+                                <th>Seller</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="car : ${cars.content}">
+                                <td th:text="${car.id}"></td>
+                                <td th:text="${car.make}"></td>
+                                <td th:text="${car.model}"></td>
+                                <td th:text="${car.year}"></td>
+                                <td th:text="'$' + ${car.price}"></td>
+                                <td th:text="${car.sellerName}"></td>
+                                <td>
+                                    <span th:class="${car.available ? 'badge bg-success' : 'badge bg-danger'}" 
+                                          th:text="${car.available ? 'Available' : 'Sold'}"></span>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a th:href="@{/cars/{id}(id=${car.id})}" class="btn btn-sm btn-info" title="View details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <form th:action="@{/admin/cars/{id}/toggle(id=${car.id})}" method="post" class="d-inline">
+                                            <button type="submit" th:class="${car.available ? 'btn btn-sm btn-warning' : 'btn btn-sm btn-success'}" 
+                                                    th:title="${car.available ? 'Mark as sold' : 'Mark as available'}">
+                                                <i th:class="${car.available ? 'fas fa-ban' : 'fas fa-check'}"></i>
+                                            </button>
+                                        </form>
+                                        <form th:action="@{/admin/cars/{id}/delete(id=${car.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-danger" 
+                                                    onclick="return confirm('Are you sure you want to delete this car?')"
+                                                    title="Delete car">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                <nav th:if="${cars.totalPages > 1}" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item" th:class="${cars.hasPrevious() ? '' : 'disabled'}">
+                            <a class="page-link" th:href="@{/admin/cars(page=${cars.number - 1}, size=${cars.size})}">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </a>
+                        </li>
+                        <li class="page-item" th:each="i : ${#numbers.sequence(0, cars.totalPages - 1)}" 
+                            th:class="${i == cars.number ? 'active' : ''}">
+                            <a class="page-link" th:href="@{/admin/cars(page=${i}, size=${cars.size})}" 
+                               th:text="${i + 1}"></a>
+                        </li>
+                        <li class="page-item" th:class="${cars.hasNext() ? '' : 'disabled'}">
+                            <a class="page-link" th:href="@{/admin/cars(page=${cars.number + 1}, size=${cars.size})}">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

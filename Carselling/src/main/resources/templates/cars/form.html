@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${carDto.id != null ? 'Edit Car' : 'Add New Car'} + ' - CarSelling'">Car Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/"><i class="fas fa-car"></i> CarSelling</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="fas fa-home"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/cars"><i class="fas fa-car"></i> Cars</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/my-cars"><i class="fas fa-list"></i> My Cars</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/wishlist"><i class="fas fa-heart"></i> Wishlist</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> <span sec:authentication="name"></span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/profile"><i class="fas fa-user-edit"></i> Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Enhanced Form Header -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-md-8">
+                <div class="text-center">
+                    <h1 class="text-gradient mb-4">
+                        <i class="fas fa-car me-3"></i>
+                        <span th:text="${carDto.id != null ? 'Edit Car' : 'Add New Car'}"></span>
+                    </h1>
+                    <p class="lead text-muted" th:text="${carDto.id != null ? 'Update your car details below' : 'Fill in the details to list your car for sale'}"></p>
+                </div>
+            </div>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow-lg car-form-card">
+                        <form th:action="${carDto.id != null ? '/cars/' + carDto.id + '/edit' : '/cars/new'}" 
+                              method="post" th:object="${carDto}" enctype="multipart/form-data">
+                            
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <input type="hidden" th:field="*{id}" th:if="${carDto.id != null}">
+                            <input type="hidden" th:field="*{sellerId}" th:if="${carDto.sellerId != null}">
+                            
+                            <!-- Basic Information -->
+                            <div class="form-section">
+                                <h5 class="section-title"><i class="fas fa-info-circle me-2"></i>Basic Information</h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="make" class="form-label">Make *</label>
+                                            <div class="input-group">
+                                                <select class="form-select" id="make" th:field="*{make}" required>
+                                            <option value="">Select Make</option>
+                                            <option value="Toyota">Toyota</option>
+                                            <option value="Honda">Honda</option>
+                                            <option value="Ford">Ford</option>
+                                            <option value="BMW">BMW</option>
+                                            <option value="Mercedes-Benz">Mercedes-Benz</option>
+                                            <option value="Audi">Audi</option>
+                                            <option value="Volkswagen">Volkswagen</option>
+                                            <option value="Nissan">Nissan</option>
+                                            <option value="Hyundai">Hyundai</option>
+                                            <option value="Kia">Kia</option>
+                                            <option value="Mazda">Mazda</option>
+                                            <option value="Subaru">Subaru</option>
+                                            <option value="Lexus">Lexus</option>
+                                            <option value="Infiniti">Infiniti</option>
+                                            <option value="Acura">Acura</option>
+                                            <option value="Buick">Buick</option>
+                                            <option value="Cadillac">Cadillac</option>
+                                            <option value="Chevrolet">Chevrolet</option>
+                                            <option value="Dodge">Dodge</option>
+                                            <option value="Jeep">Jeep</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                        <div class="input-group-text"><i class="fas fa-car"></i></div>
+                                    </div>
+                                    <div th:if="${#fields.hasErrors('make')}" class="text-danger small">
+                                        <span th:errors="*{make}"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="model" class="form-label">Model *</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="model" th:field="*{model}" placeholder="Enter model" required>
+                                            <div class="input-group-text"><i class="fas fa-tag"></i></div>
+                                        </div>
+                                    </div>
+                                    <div th:if="${#fields.hasErrors('model')}" class="text-danger small">
+                                        <span th:errors="*{model}"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="year" class="form-label">Year *</label>
+                                        <input type="number" class="form-control" id="year" th:field="*{year}" min="1900" max="2100" required>
+                                        <div th:if="${#fields.hasErrors('year')}" class="text-danger small">
+                                            <span th:errors="*{year}"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="price" class="form-label">Price ($) *</label>
+                                        <input type="number" class="form-control" id="price" th:field="*{price}" min="0.01" step="0.01" required>
+                                        <div th:if="${#fields.hasErrors('price')}" class="text-danger small">
+                                            <span th:errors="*{price}"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="mileage" class="form-label">Mileage (km) *</label>
+                                        <input type="number" class="form-control" id="mileage" th:field="*{mileage}" min="0" required>
+                                        <div th:if="${#fields.hasErrors('mileage')}" class="text-danger small">
+                                            <span th:errors="*{mileage}"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Vehicle Specifications -->
+                            <h5 class="mb-3 mt-4">Vehicle Specifications</h5>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="fuelType" class="form-label">Fuel Type</label>
+                                        <div class="input-group">
+                                            <select class="form-select" id="fuelType" th:field="*{fuelType}">
+                                                <option value="">Select Type</option>
+                                                <option value="Petrol">Petrol</option>
+                                                <option value="Diesel">Diesel</option>
+                                                <option value="Electric">Electric</option>
+                                                <option value="Hybrid">Hybrid</option>
+                                                <option value="Plugin Hybrid">Plugin Hybrid</option>
+                                            </select>
+                                            <div class="input-group-text"><i class="fas fa-gas-pump"></i></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="transmissionType" class="form-label">Transmission</label>
+                                        <div class="input-group">
+                                            <select class="form-select" id="transmissionType" th:field="*{transmissionType}">
+                                                <option value="">Select Type</option>
+                                                <option value="Manual">Manual</option>
+                                                <option value="Automatic">Automatic</option>
+                                                <option value="CVT">CVT</option>
+                                                <option value="Semi-Automatic">Semi-Automatic</option>
+                                            </select>
+                                            <div class="input-group-text"><i class="fas fa-cogs"></i></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="bodyType" class="form-label">Body Type</label>
+                                        <div class="input-group">
+                                            <select class="form-select" id="bodyType" th:field="*{bodyType}">
+                                                <option value="">Select Type</option>
+                                                <option value="Sedan">Sedan</option>
+                                                <option value="SUV">SUV</option>
+                                                <option value="Hatchback">Hatchback</option>
+                                                <option value="Coupe">Coupe</option>
+                                                <option value="Convertible">Convertible</option>
+                                                <option value="Truck">Truck</option>
+                                                <option value="Van">Van</option>
+                                                <option value="Wagon">Wagon</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                            <div class="input-group-text"><i class="fas fa-car"></i></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="color" class="form-label">Color</label>
+                                        <input type="text" class="form-control" id="color" th:field="*{color}" placeholder="e.g., Black, White, Red">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="engineSize" class="form-label">Engine Size</label>
+                                        <input type="text" class="form-control" id="engineSize" th:field="*{engineSize}" placeholder="e.g., 2.0L, V6, 1.5L Turbo">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="vinNumber" class="form-label">VIN Number</label>
+                                        <input type="text" class="form-control" id="vinNumber" th:field="*{vinNumber}" placeholder="Vehicle Identification Number">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Description and Images -->
+                            <h5 class="mb-3 mt-4">Description</h5>
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Car Description</label>
+                                <textarea class="form-control" id="description" th:field="*{description}" rows="4" 
+                                          placeholder="Describe the car's condition, features, maintenance history, etc."></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="imageUrl" class="form-label">Image URL</label>
+                                <input type="url" class="form-control" id="imageUrl" th:field="*{imageUrl}" 
+                                       placeholder="https://example.com/car-image.jpg">
+                                <small class="text-muted">Enter a URL to an image of your car</small>
+                            </div>
+                            
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="available" th:field="*{available}" 
+                                       th:checked="${carDto.available == null ? true : carDto.available}">
+                                <label class="form-check-label" for="available">
+                                    Available for sale
+                                </label>
+                            </div>
+                            
+                            <!-- Form Actions -->
+                            <div class="d-flex justify-content-between">
+                                <a href="/my-cars" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                                <div>
+                                    <button type="reset" class="btn btn-outline-warning">
+                                        <i class="fas fa-undo"></i> Reset
+                                    </button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> 
+                                        <span th:text="${carDto.id != null ? 'Update Car' : 'Add Car'}"></span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const price = document.getElementById('price').value;
+            const mileage = document.getElementById('mileage').value;
+            const year = document.getElementById('year').value;
+            
+            if (price <= 0) {
+                e.preventDefault();
+                alert('Price must be greater than 0');
+                return;
+            }
+            
+            if (mileage < 0) {
+                e.preventDefault();
+                alert('Mileage cannot be negative');
+                return;
+            }
+            
+            const currentYear = new Date().getFullYear();
+            if (year < 1900 || year > currentYear + 1) {
+                e.preventDefault();
+                alert('Year must be between 1900 and ' + (currentYear + 1));
+                return;
+            }
+        });
+    </script>
+</body>
+</html>
