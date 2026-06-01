@@ -33,7 +33,7 @@ A full-stack web application that allows users to buy and sell vehicles online. 
 
 ```bash
 # Clone the repository
-git clone [https://github.com/your-username/car-selling-system.git](https://github.com/thinukahettigedara/Car-Selling-Management-System.git)
+git clone (https://github.com/thinukahettigedara/Car-Selling-Management-System.git)
 
 # Navigate to project folder
 cd car-selling-system
